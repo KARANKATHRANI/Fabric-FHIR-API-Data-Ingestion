@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU07",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU07",
+          "path": "BaseThemes/CY26SU07.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "crowd4904774490228405.png",
+          "path": "crowd4904774490228405.png",
+          "type": "Image"
+        },
+        {
+          "name": "examination05191387613332066.png",
+          "path": "examination05191387613332066.png",
+          "type": "Image"
+        },
+        {
+          "name": "hospital-building9595911802723777.png",
+          "path": "hospital-building9595911802723777.png",
+          "type": "Image"
+        },
+        {
+          "name": "mine_(8)5555246445969402.png",
+          "path": "mine_(8)5555246445969402.png",
+          "type": "Image"
+        },
+        {
+          "name": "patient_(1)9416811038359391.png",
+          "path": "patient_(1)9416811038359391.png",
+          "type": "Image"
+        },
+        {
+          "name": "patient656244927143978.png",
+          "path": "patient656244927143978.png",
+          "type": "Image"
+        },
+        {
+          "name": "report_(4)5340012838677759.png",
+          "path": "report_(4)5340012838677759.png",
+          "type": "Image"
+        },
+        {
+          "name": "seo-report3801004374322625.png",
+          "path": "seo-report3801004374322625.png",
+          "type": "Image"
+        },
+        {
+          "name": "test_(2)7111632246894408.png",
+          "path": "test_(2)7111632246894408.png",
+          "type": "Image"
+        },
+        {
+          "name": "train_(3)4805186522900833.png",
+          "path": "train_(3)4805186522900833.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

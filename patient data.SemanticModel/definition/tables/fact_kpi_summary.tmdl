@@ -1,0 +1,34 @@
+table fact_kpi_summary
+	lineageTag: d23b848f-8fa5-42ef-8e06-8a090a1386ee
+
+	column kpi_name
+		dataType: string
+		lineageTag: 225c200a-6cf6-4234-a3c8-25d3b09dd6a9
+		summarizeBy: none
+		sourceColumn: kpi_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column kpi_value
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ecea98d-361c-4a13-bd24-50e8cd8cb348
+		summarizeBy: sum
+		sourceColumn: kpi_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_kpi_summary = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("coxce3e6ywuedhnfazl5ib3nrq-yhl6tnzmpxie5an3cquvpjkeuq.datawarehouse.fabric.microsoft.com"),
+				    GoldWarehouse = Source{[Name="GoldWarehouse"]}[Data],
+				    dbo_fact_kpi_summary = GoldWarehouse{[Schema="dbo",Item="fact_kpi_summary"]}[Data]
+				in
+				    dbo_fact_kpi_summary
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

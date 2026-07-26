@@ -1,0 +1,98 @@
+table dim_date
+	lineageTag: cef74864-fdbf-48de-a94c-c7d270bb0a91
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e949576d-f610-4e10-90a4-79f3e1f6a402
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a6cc8b21-01c2-429c-867b-6feae2ec8638
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: d1ebd7e4-6406-4e47-b111-01cc3d475059
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: d60064c3-2ebf-453c-b725-2c1b941d3fda
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: d0c18807-777f-4ed1-ad04-8370c88ca5e3
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 68c15782-fdfa-4344-87dc-0da7d1d943f1
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c4d086c-02f8-4e68-ae95-840e05a85809
+		summarizeBy: sum
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column week
+		dataType: int64
+		formatString: 0
+		lineageTag: 18e1d593-b4b2-4f87-be5a-2884dbd4b224
+		summarizeBy: sum
+		sourceColumn: week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 9bcfb7d3-c0c8-4997-8d94-e6eb44e40ef4
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("coxce3e6ywuedhnfazl5ib3nrq-yhl6tnzmpxie5an3cquvpjkeuq.datawarehouse.fabric.microsoft.com"),
+				    GoldWarehouse = Source{[Name="GoldWarehouse"]}[Data],
+				    dbo_dim_date = GoldWarehouse{[Schema="dbo",Item="dim_date"]}[Data]
+				in
+				    dbo_dim_date
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

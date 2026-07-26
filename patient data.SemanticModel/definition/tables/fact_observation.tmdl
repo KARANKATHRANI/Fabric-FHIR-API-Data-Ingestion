@@ -1,0 +1,156 @@
+table fact_observation
+	lineageTag: 54fece2d-aec3-4333-a756-8f1669df0116
+
+	measure 'total observation' = DISTINCTCOUNT(fact_observation[observation_key])
+		formatString: 0
+		lineageTag: 4d47f000-92ce-4b14-9d74-897e14d6a15d
+
+	column observation_key
+		dataType: int64
+		formatString: 0
+		lineageTag: b469e972-c001-4466-bdda-634110b253db
+		summarizeBy: sum
+		sourceColumn: observation_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_key
+		dataType: int64
+		formatString: 0
+		lineageTag: abf5a7d4-323a-43bc-9ae5-116b8cd02d97
+		summarizeBy: none
+		sourceColumn: patient_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_key
+		dataType: int64
+		formatString: 0
+		lineageTag: db9f4de8-a7e4-4005-8d1a-7ec6c507ff2d
+		summarizeBy: none
+		sourceColumn: encounter_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: e935aaf6-6e4d-4b1e-a208-907772947bb1
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_name
+		dataType: string
+		lineageTag: 6b878590-2af5-49ef-90ec-d084b56acf5b
+		summarizeBy: none
+		sourceColumn: observation_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_code
+		dataType: string
+		lineageTag: da74327a-d208-42ca-aa03-43df1e0f7057
+		summarizeBy: none
+		sourceColumn: observation_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_display
+		dataType: string
+		lineageTag: dca6f06a-8f25-4d77-b33f-6a84405ee596
+		summarizeBy: none
+		sourceColumn: observation_display
+
+		annotation SummarizationSetBy = Automatic
+
+	column issued
+		dataType: string
+		lineageTag: 251712dd-5f6f-4d31-bbb4-1a6afc202f42
+		summarizeBy: none
+		sourceColumn: issued
+
+		annotation SummarizationSetBy = Automatic
+
+	column numeric_value
+		dataType: double
+		lineageTag: 340c9a1a-621c-4854-82b4-13f229db9df4
+		summarizeBy: sum
+		sourceColumn: numeric_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit
+		dataType: string
+		lineageTag: ea9bf6ea-df17-4aae-97b0-82fdbd543520
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column integer_value
+		dataType: int64
+		formatString: 0
+		lineageTag: 158f78e0-2054-47bf-be01-fa014497e8e6
+		summarizeBy: sum
+		sourceColumn: integer_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column string_value
+		dataType: string
+		lineageTag: f6048906-76d1-4f94-8b12-bb775784bc4b
+		summarizeBy: none
+		sourceColumn: string_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column coded_value
+		dataType: string
+		lineageTag: 88417c85-8a0b-4dac-9ae5-395ff8b1dc56
+		summarizeBy: none
+		sourceColumn: coded_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_updated
+		dataType: string
+		lineageTag: 6afe181e-551c-454f-9b4c-7614a50d1f55
+		summarizeBy: none
+		sourceColumn: last_updated
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5598e10d-1f9c-45a8-9890-7e06cdd8c7a5
+		summarizeBy: none
+		sourceColumn: observation_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_observation = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("coxce3e6ywuedhnfazl5ib3nrq-yhl6tnzmpxie5an3cquvpjkeuq.datawarehouse.fabric.microsoft.com"),
+				    GoldWarehouse = Source{[Name="GoldWarehouse"]}[Data],
+				    dbo_fact_observation = GoldWarehouse{[Schema="dbo",Item="fact_observation"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(dbo_fact_observation,{{"observation_key", Int64.Type}, {"patient_key", Int64.Type}, {"encounter_key", Int64.Type}}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Changed Type", "observation_date", Splitter.SplitTextByDelimiter("T", QuoteStyle.Csv), {"observation_date.1", "observation_date.2"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"observation_date.1", type date}, {"observation_date.2", type time}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"observation_key", "patient_key", "encounter_key", "status", "observation_name", "observation_code", "observation_display", "observation_date.1", "issued", "numeric_value", "unit", "integer_value", "string_value", "coded_value", "last_updated"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"observation_date.1", "observation_date"}}),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Renamed Columns", {"last_updated", "coded_value", "string_value", "integer_value", "unit", "numeric_value", "issued", "observation_date", "observation_display", "observation_code", "observation_name", "status", "encounter_key", "patient_key", "observation_key"})
+				in
+				    #"Removed Errors"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

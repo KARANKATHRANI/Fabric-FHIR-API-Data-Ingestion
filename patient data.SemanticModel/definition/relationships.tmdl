@@ -1,0 +1,16 @@
+relationship AutoDetected_4bee1db0-c3f8-4aa2-941a-564b393983f4
+	fromColumn: fact_observation.encounter_key
+	toColumn: fact_encounter.encounter_key
+
+relationship 3fe7e9e1-0593-709d-3ac8-89a4cf91c93c
+	fromColumn: fact_observation.patient_key
+	toColumn: dim_patient.patient_key
+
+relationship 437105a3-6230-8086-d39c-a9972dc29c5d
+	fromColumn: fact_condition.patient_key
+	toColumn: dim_patient.patient_key
+
+relationship 834fa375-4c45-a8af-b78f-6781a21d96af
+	fromColumn: fact_condition.encounter_key
+	toColumn: fact_encounter.encounter_key
+

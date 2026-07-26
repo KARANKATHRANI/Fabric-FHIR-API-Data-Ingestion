@@ -1,0 +1,136 @@
+table fact_condition
+	lineageTag: 7f81e860-cf6c-4f17-b511-eaf6b8660dd2
+
+	measure 'Total Condition' = DISTINCTCOUNT('fact_condition'[condition_code])
+		formatString: 0
+		lineageTag: 9d67c752-1985-4fd4-b9c9-e6c84a08f8ba
+
+	column condition_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e0c5309-7fcf-45d5-a947-5c234b180510
+		summarizeBy: sum
+		sourceColumn: condition_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 42a5cf44-17d0-4991-ba6c-13cffe29fdb9
+		summarizeBy: none
+		sourceColumn: patient_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bfe526f5-7509-4eb6-993a-6e1bd34b6abf
+		summarizeBy: none
+		sourceColumn: encounter_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinical_status
+		dataType: string
+		lineageTag: 1c3d06fb-faa7-4dc7-b32e-5c89623bc7b2
+		summarizeBy: none
+		sourceColumn: clinical_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column verification_status
+		dataType: string
+		lineageTag: cdc3729f-b8e6-47c2-9729-471efc8e9066
+		summarizeBy: none
+		sourceColumn: verification_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 1157d86c-a4b9-4b31-b0cf-008f844f6830
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_name
+		dataType: string
+		lineageTag: b6be9d41-7855-415a-9b11-0d0fc301778f
+		summarizeBy: none
+		sourceColumn: condition_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_code
+		dataType: string
+		lineageTag: 290c6679-41cf-4206-a15f-82241079ae90
+		summarizeBy: none
+		sourceColumn: condition_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_display
+		dataType: string
+		lineageTag: 914d672d-3588-4de4-9581-9e522c118998
+		summarizeBy: none
+		sourceColumn: condition_display
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_updated
+		dataType: string
+		lineageTag: 9cc6fcea-84ee-4f5a-9147-1c7576bd1b74
+		summarizeBy: none
+		sourceColumn: last_updated
+
+		annotation SummarizationSetBy = Automatic
+
+	column recorded_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: df7330cc-267f-4511-a7c3-8241d4e48c78
+		summarizeBy: none
+		sourceColumn: recorded_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column onset_date_time
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1a429b91-9996-4b40-bd3c-f64a96e2704d
+		summarizeBy: none
+		sourceColumn: onset_date_time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_condition = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("coxce3e6ywuedhnfazl5ib3nrq-yhl6tnzmpxie5an3cquvpjkeuq.datawarehouse.fabric.microsoft.com"),
+				    GoldWarehouse = Source{[Name="GoldWarehouse"]}[Data],
+				    dbo_fact_condition = GoldWarehouse{[Schema="dbo",Item="fact_condition"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(dbo_fact_condition,{{"condition_key", Int64.Type}, {"patient_key", Int64.Type}, {"encounter_key", Int64.Type}}),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"condition_key", "encounter_key", "patient_key"}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Removed Errors", "recorded_date", Splitter.SplitTextByDelimiter("T", QuoteStyle.Csv), {"recorded_date.1", "recorded_date.2"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"recorded_date.1", type date}, {"recorded_date.2", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"condition_key", "patient_key", "encounter_key", "clinical_status", "verification_status", "severity", "condition_name", "condition_code", "condition_display", "recorded_date.1", "onset_date_time", "last_updated"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"recorded_date.1", "recorded_date"}}),
+				    #"Split Column by Delimiter1" = Table.SplitColumn(#"Renamed Columns", "onset_date_time", Splitter.SplitTextByDelimiter("T", QuoteStyle.Csv), {"onset_date_time.1", "onset_date_time.2"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter1",{{"onset_date_time.1", type date}, {"onset_date_time.2", type text}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type2",{{"onset_date_time.1", "onset_date_time"}}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1",{"condition_key", "patient_key", "encounter_key", "clinical_status", "verification_status", "severity", "condition_name", "condition_code", "condition_display", "recorded_date", "onset_date_time", "last_updated"})
+				in
+				    #"Removed Other Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
