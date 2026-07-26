@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Notebook 02 – Bronze Layer"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b31af353-a695-9986-4026-e6d0e10484c7"
+  }
+}

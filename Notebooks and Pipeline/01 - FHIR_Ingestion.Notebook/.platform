@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "01 - FHIR_Ingestion"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5e4a8eb9-e7d8-b1f5-4463-a75585cf97ac"
+  }
+}
