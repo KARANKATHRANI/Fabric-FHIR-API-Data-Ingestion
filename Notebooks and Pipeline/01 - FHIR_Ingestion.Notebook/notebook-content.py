@@ -159,35 +159,58 @@ def build_url(resource):
 # CELL ********************
 
 def download_pages(url):
+
     pages = []
     page = 1
+
     while url:
+
         print(f"Downloading Page {page}")
+
         retry = 3
+
         while retry > 0:
+
             try:
+
                 response = requests.get(
                     url,
                     timeout=REQUEST_TIMEOUT
                 )
+
                 response.raise_for_status()
+
                 data = response.json()
+
                 break
+
             except Exception as ex:
+
                 retry -= 1
+
                 print(ex)
+
                 time.sleep(5)
+
         else:
             raise Exception("API Failed after 3 retries")
+
         pages.append(data)
+
         next_url = None
+
         if "link" in data:
+
             for link in data["link"]:
+
                 if link["relation"] == "next":
-                    next_url = link["url"]=
+
+                    next_url = link["url"]   # <-- Fixed here
                     break
+
         url = next_url
         page += 1
+
     return pages
 
 # METADATA ********************
