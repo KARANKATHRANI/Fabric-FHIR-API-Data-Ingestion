@@ -31,11 +31,9 @@ from pyspark.sql.types import *
 from pyspark.sql.window import Window
 
 from delta.tables import DeltaTable
+
 import re
 
-# ======================================================
-# Resources
-# ======================================================
 
 RESOURCES = [
     "Patient",
@@ -44,20 +42,15 @@ RESOURCES = [
     "Condition"
 ]
 
-# ======================================================
-# Bronze Configuration
-# ======================================================
 
 BRONZE_CATALOG = "Bronze"
 BRONZE_SCHEMA = "dbo"
 
-# ======================================================
-# Silver Configuration
-# ======================================================
-
 SILVER_PREFIX = "silver_"
 
-print("Configuration Loaded Successfully")
+print("=" * 70)
+print("Silver Notebook Configuration Loaded Successfully")
+print("=" * 70)
 
 # METADATA ********************
 
@@ -68,6 +61,8 @@ print("Configuration Loaded Successfully")
 
 # CELL ********************
 
+
+
 def read_bronze(resource):
 
     table_name = f"{BRONZE_CATALOG}.{BRONZE_SCHEMA}.bronze_{resource.lower()}"
@@ -76,6 +71,10 @@ def read_bronze(resource):
     print(f"Reading Bronze Table : {table_name}")
     print("=" * 80)
 
+    # Refresh metadata
+    spark.catalog.refreshTable(table_name)
+
+    # Read latest Bronze table
     df = spark.read.table(table_name)
 
     print(f"Records Read : {df.count()}")
@@ -91,27 +90,34 @@ def read_bronze(resource):
 
 # CELL ********************
 
-from pyspark.sql.window import Window
-
 def latest_records(df):
+
+    print("=" * 80)
+    print("Keeping Latest Record for Each ID")
+    print("=" * 80)
 
     window_spec = (
         Window
         .partitionBy("id")
-        .orderBy(col("extraction_timestamp").desc())
+        .orderBy(
+            col("extraction_timestamp").desc(),
+            col("load_date").desc()
+        )
     )
 
-    df = (
+    latest_df = (
         df
         .withColumn(
-            "rn",
+            "row_num",
             row_number().over(window_spec)
         )
-        .filter(col("rn") == 1)
-        .drop("rn")
+        .filter(col("row_num") == 1)
+        .drop("row_num")
     )
 
-    return df
+    print(f"Latest Records : {latest_df.count()}")
+
+    return latest_df
 
 # METADATA ********************
 
@@ -124,12 +130,29 @@ def latest_records(df):
 
 def clean_dataframe(df):
 
-    # Remove null IDs
+    print("=" * 80)
+    print("Cleaning Data")
+    print("=" * 80)
+
+    initial_count = df.count()
+
+    # Remove records with NULL business key
     df = df.filter(col("id").isNotNull())
 
     # Remove duplicate IDs
     df = df.dropDuplicates(["id"])
 
+    # Trim all string columns
+    for field in df.schema.fields:
+
+        if isinstance(field.dataType, StringType):
+
+            df = df.withColumn(
+                field.name,
+                trim(col(field.name))
+            )
+
+    # Replace blank strings with NULL
     for field in df.schema.fields:
 
         if isinstance(field.dataType, StringType):
@@ -137,12 +160,15 @@ def clean_dataframe(df):
             df = df.withColumn(
                 field.name,
                 when(
-                    trim(col(field.name)) == "",
+                    col(field.name) == "",
                     None
-                ).otherwise(
-                    trim(col(field.name))
-                )
+                ).otherwise(col(field.name))
             )
+
+    final_count = df.count()
+
+    print(f"Records Before Cleaning : {initial_count}")
+    print(f"Records After Cleaning  : {final_count}")
 
     return df
 
@@ -159,20 +185,28 @@ import re
 
 def camel_to_snake(name):
 
-    s1 = re.sub(r'(.)([A-Z][a-z]+)', r'\1_\2', name)
+    # Convert camelCase to snake_case
+    name = re.sub(r'(.)([A-Z][a-z]+)', r'\1_\2', name)
+    name = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', name)
 
-    return re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
+    return name.lower()
 
 
 def standardize_columns(df):
 
+    print("=" * 80)
+    print("Standardizing Column Names")
+    print("=" * 80)
+
     for column in df.columns:
 
-        new_name = camel_to_snake(column)
+        new_column = camel_to_snake(column)
 
-        if column != new_name:
+        if column != new_column:
 
-            df = df.withColumnRenamed(column, new_name)
+            df = df.withColumnRenamed(column, new_column)
+
+    print("Column Standardization Completed")
 
     return df
 
@@ -185,25 +219,34 @@ def standardize_columns(df):
 
 # CELL ********************
 
+
+
 from pyspark.sql.types import StructType, ArrayType, MapType
 
 def add_record_hash(df):
 
-    exclude_columns = [
+    print("=" * 80)
+    print("Generating Record Hash")
+    print("=" * 80)
+
+    audit_columns = [
+
         "extraction_timestamp",
         "load_date",
         "api_url_or_params",
         "resource_name",
         "source_file"
+
     ]
 
     hash_columns = []
 
     for field in df.schema.fields:
 
-        if field.name in exclude_columns:
+        if field.name in audit_columns:
             continue
 
+        # Convert complex columns to JSON
         if isinstance(field.dataType, (StructType, ArrayType, MapType)):
 
             hash_columns.append(
@@ -217,9 +260,20 @@ def add_record_hash(df):
             )
 
     df = df.withColumn(
+
         "record_hash",
-        sha2(concat_ws("||", *hash_columns), 256)
+
+        sha2(
+
+            concat_ws("||", *hash_columns),
+
+            256
+
+        )
+
     )
+
+    print("Record Hash Generated Successfully")
 
     return df
 
@@ -233,6 +287,10 @@ def add_record_hash(df):
 # CELL ********************
 
 def add_scd_columns(df):
+
+    print("=" * 80)
+    print("Adding SCD Type 2 Columns")
+    print("=" * 80)
 
     return (
 
@@ -274,73 +332,49 @@ def add_scd_columns(df):
 
 # CELL ********************
 
+
+
 from delta.tables import DeltaTable
 
 def merge_to_silver(df, resource):
 
     table_name = f"{SILVER_PREFIX}{resource.lower()}"
 
-    print("="*80)
-    print(f"Loading {table_name}")
-    print("="*80)
+    print(f"Loading : {table_name}")
 
-    #-------------------------------------------------------
-    # Create table if not exists
-    #-------------------------------------------------------
 
     if not spark.catalog.tableExists(table_name):
 
-        print("Silver table does not exist.")
         print("Creating Silver Table...")
 
         (
             df.write
             .format("delta")
             .mode("overwrite")
-            .option("mergeSchema", "true")
+            .option("overwriteSchema", "true")
             .saveAsTable(table_name)
         )
 
-        print(f"{table_name} created successfully.")
+        print("Initial Load Completed")
 
         return
 
-    #-------------------------------------------------------
-    # Existing Silver Table
-    #-------------------------------------------------------
+    spark.catalog.refreshTable(table_name)
 
-    silver = DeltaTable.forName(spark, table_name)
+    delta_table = DeltaTable.forName(spark, table_name)
 
-    silver_df = spark.table(table_name)
-
-    #-------------------------------------------------------
-    # Automatically evolve schema
-    #-------------------------------------------------------
-
-    (
-        df.limit(0)
-        .write
-        .format("delta")
-        .mode("append")
-        .option("mergeSchema", "true")
-        .saveAsTable(table_name)
-    )
-
-    silver_current = (
-        silver_df
+    silver_df = (
+        spark.read.table(table_name)
         .filter(col("is_current") == True)
     )
 
-    #-------------------------------------------------------
-    # Changed Records
-    #-------------------------------------------------------
 
-    changed_records = (
+    changed_df = (
 
         df.alias("s")
 
         .join(
-            silver_current.alias("t"),
+            silver_df.alias("t"),
             "id"
         )
 
@@ -352,32 +386,26 @@ def merge_to_silver(df, resource):
 
     )
 
-    #-------------------------------------------------------
-    # New Records
-    #-------------------------------------------------------
 
-    new_records = (
+    new_df = (
 
         df.alias("s")
 
         .join(
-            silver_current.alias("t"),
+            silver_df.alias("t"),
             "id",
             "left_anti"
         )
 
     )
 
-    #-------------------------------------------------------
-    # Expire Current Records
-    #-------------------------------------------------------
-
     (
-        silver.alias("t")
+
+        delta_table.alias("t")
 
         .merge(
 
-            changed_records.alias("s"),
+            changed_df.alias("s"),
 
             "t.id = s.id AND t.is_current = true"
 
@@ -401,24 +429,31 @@ def merge_to_silver(df, resource):
 
     )
 
-    #-------------------------------------------------------
-    # Insert New Versions
-    #-------------------------------------------------------
+    final_df = changed_df.unionByName(
 
-    final_df = changed_records.unionByName(
-        new_records,
+        new_df,
+
         allowMissingColumns=True
+
     )
 
     (
+
         final_df.write
+
         .format("delta")
+
         .mode("append")
+
         .option("mergeSchema", "true")
+
         .saveAsTable(table_name)
+
     )
 
-    print(f"{table_name} Incremental Load Completed")
+    spark.catalog.refreshTable(table_name)
+
+    print(f"{table_name} Loaded Successfully")
 
 # METADATA ********************
 
@@ -440,32 +475,33 @@ def merge_to_silver(df, resource):
 
 # CELL ********************
 
+
 def process_resource(resource):
 
     print("\n")
-    print("="*100)
-    print(f"Processing : {resource}")
-    print("="*100)
+    print("=" * 100)
+    print(f"Processing Resource : {resource}")
+    print("=" * 100)
 
     # Read Bronze
     df = read_bronze(resource)
 
-    # Keep latest record only
+    # Latest Incremental Records
     df = latest_records(df)
 
-    # Clean Data
+    # Data Cleaning
     df = clean_dataframe(df)
 
-    # Standardize Column Names
+    # Standardize Columns
     df = standardize_columns(df)
 
-    # Record Hash
+    # Generate Record Hash
     df = add_record_hash(df)
 
-    # SCD Columns
+    # Add SCD Columns
     df = add_scd_columns(df)
 
-    # Load into Silver
+    # Merge to Silver
     merge_to_silver(df, resource)
 
     print(f"{resource} Completed Successfully")
