@@ -1,0 +1,140 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "DataWarehouseSource",
+            "sqlReaderQuery": {
+              "value": "SELECT\r\n    RefreshID,\r\n    RefreshName,\r\n    RefreshType,\r\n    WorkspaceID,\r\n    ObjectID,\r\n    Enabled,\r\n    RetryCount,\r\n    TimeoutMinutes,\r\n    NotificationOption\r\nFROM PowerBI_Refresh_Metadata\r\nWHERE RefreshName = '@{pipeline().parameters.refreshName}'\r\n  AND RefreshType = '@{pipeline().parameters.refreshType}'\r\n  AND Enabled = 1;",
+              "type": "Expression"
+            },
+            "partitionOption": "None",
+            "queryTimeout": "02:00:00"
+          },
+          "datasetSettings": {
+            "type": "DataWarehouseTable",
+            "schema": [],
+            "connectionSettings": {
+              "name": "GoldWarehouse",
+              "properties": {
+                "type": "DataWarehouse",
+                "typeProperties": {
+                  "artifactId": "68b1b97b-b2b2-a75d-43bc-b4e1de097626",
+                  "endpoint": "coxce3e6ywuedhnfazl5ib3nrq-yhl6tnzmpxie5an3cquvpjkeuq.datawarehouse.fabric.microsoft.com",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000"
+                },
+                "externalReferences": {
+                  "connection": "0c648347-5c52-4ea7-8db0-a35db9b6247c"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "firstRowOnly": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Lookup_Refresh_Metadata",
+        "dependsOn": []
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(\n    pipeline().parameters.refreshType,\n    'Dataset'\n)",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "WebActivity",
+              "typeProperties": {
+                "method": "POST",
+                "relativeUrl": {
+                  "value": "@concat(\n    '/v1.0/myorg/groups/',\n    activity('Lookup_Refresh_Metadata').output.firstRow.WorkspaceID,\n    '/datasets/',\n    activity('Lookup_Refresh_Metadata').output.firstRow.ObjectID,\n    '/refreshes'\n)",
+                  "type": "Expression"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "value": "@concat(\n    '{',\n    '\"notifyOption\":\"',\n    activity('Lookup_Refresh_Metadata').output.firstRow.NotificationOption,\n    '\"',\n    '}'\n)",
+                  "type": "Expression"
+                }
+              },
+              "externalReferences": {
+                "connection": "https://api.powerbi.com"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Web_Refresh_dataset",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "WebActivity",
+              "typeProperties": {
+                "method": "POST",
+                "relativeUrl": {
+                  "value": "@concat(\n    '/v1.0/myorg/groups/',\n    activity('Lookup_Refresh_Metadata').output.firstRow.WorkspaceID,\n    '/dataflows/',\n    activity('Lookup_Refresh_Metadata').output.firstRow.ObjectID,\n    '/refreshes'\n)",
+                  "type": "Expression"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "value": "@concat(\n    '{',\n    '\"notifyOption\":\"',\n    activity('Lookup_Refresh_Metadata').output.firstRow.NotificationOption,\n    '\"',\n    '}'\n)",
+                  "type": "Expression"
+                }
+              },
+              "externalReferences": {
+                "connection": "https://api.powerbi.com"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Web_Refresh_dataflow",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "If_RefreshType",
+        "dependsOn": [
+          {
+            "activity": "Lookup_Refresh_Metadata",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "refreshType": {
+        "type": "string",
+        "defaultValue": "Dataset"
+      },
+      "refreshName": {
+        "type": "string",
+        "defaultValue": "Patient_Dataset"
+      }
+    }
+  }
+}

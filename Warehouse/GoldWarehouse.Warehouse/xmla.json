@@ -13,6 +13,205 @@
     "sourceQueryCulture": "en-US",
     "tables": [
       {
+        "name": "PowerBI_Refresh_Metadata",
+        "sourceLineageTag": "[dbo].[PowerBI_Refresh_Metadata]",
+        "columns": [
+          {
+            "name": "RefreshID",
+            "dataType": "int64",
+            "sourceColumn": "RefreshID",
+            "formatString": "0",
+            "sourceProviderType": "int",
+            "sourceLineageTag": "RefreshID",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "RefreshName",
+            "dataType": "string",
+            "sourceColumn": "RefreshName",
+            "sourceProviderType": "varchar",
+            "sourceLineageTag": "RefreshName",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "RefreshType",
+            "dataType": "string",
+            "sourceColumn": "RefreshType",
+            "sourceProviderType": "varchar",
+            "sourceLineageTag": "RefreshType",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "WorkspaceID",
+            "dataType": "string",
+            "sourceColumn": "WorkspaceID",
+            "sourceProviderType": "varchar",
+            "sourceLineageTag": "WorkspaceID",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "ObjectID",
+            "dataType": "string",
+            "sourceColumn": "ObjectID",
+            "sourceProviderType": "varchar",
+            "sourceLineageTag": "ObjectID",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Enabled",
+            "dataType": "boolean",
+            "sourceColumn": "Enabled",
+            "formatString": "\"TRUE\";\"TRUE\";\"FALSE\"",
+            "sourceProviderType": "bit",
+            "sourceLineageTag": "Enabled",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "RetryCount",
+            "dataType": "int64",
+            "sourceColumn": "RetryCount",
+            "formatString": "0",
+            "sourceProviderType": "int",
+            "sourceLineageTag": "RetryCount",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "TimeoutMinutes",
+            "dataType": "int64",
+            "sourceColumn": "TimeoutMinutes",
+            "formatString": "0",
+            "sourceProviderType": "int",
+            "sourceLineageTag": "TimeoutMinutes",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "NotificationOption",
+            "dataType": "string",
+            "sourceColumn": "NotificationOption",
+            "sourceProviderType": "varchar",
+            "sourceLineageTag": "NotificationOption",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "SequenceNo",
+            "dataType": "int64",
+            "sourceColumn": "SequenceNo",
+            "formatString": "0",
+            "sourceProviderType": "int",
+            "sourceLineageTag": "SequenceNo",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "CreatedDate",
+            "dataType": "dateTime",
+            "sourceColumn": "CreatedDate",
+            "formatString": "General Date",
+            "sourceProviderType": "datetime2",
+            "sourceLineageTag": "CreatedDate",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "ModifiedDate",
+            "dataType": "dateTime",
+            "sourceColumn": "ModifiedDate",
+            "formatString": "General Date",
+            "sourceProviderType": "datetime2",
+            "sourceLineageTag": "ModifiedDate",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "{{Partition_Name}}",
+            "mode": "directLake",
+            "source": {
+              "type": "entity",
+              "entityName": "PowerBI_Refresh_Metadata",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "dbo"
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "IsTableInBiModel",
+            "value": "False"
+          }
+        ]
+      },
+      {
         "name": "dim_date",
         "sourceLineageTag": "[dbo].[dim_date]",
         "columns": [
